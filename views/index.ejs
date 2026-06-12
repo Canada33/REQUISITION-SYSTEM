@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ICT Requisition form</title> 
+    <link rel="stylesheet" href="/styles/index.css">
+   <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+        }
+        .top {
+            background: #0071bc;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        #logo {
+            height: 50px;
+        }
+        .top h3 {
+            margin: 0;
+            color: white;
+        }
+        nav.main-nav {
+            background: #333;
+            padding: 10px 20px;
+            display: flex;
+            gap: 20px;
+        }
+        nav.main-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 5px 10px;
+        }
+        nav.main-nav a:hover {
+            background: #555;
+            border-radius: 3px;
+        }
+        .part1 {
+            background: white;
+            padding: 20px;
+            margin: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #0071bc;
+        }
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 20px;
+        }
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 20px;
+        }
+        table {
+            width: calc(100% - 40px);
+            margin: 20px;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+        }
+        .btn-review {
+            background: #0071bc;
+            color: white;
+            padding: 5px 10px;
+            text-decoration: none;
+            border-radius: 3px;
+            display: inline-block;
+        }
+        .btn-review:hover {
+            background: #005c99;
+        }
+        .high-value {
+            color: #f44336;
+            font-weight: bold;
+        }
+        .links {
+            margin: 20px;
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+        h2 {
+            margin: 20px;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="top">
+        <img src="/Images/octagon-logo.png" id="logo" alt="Octagon Logo">
+        <%- include('partials/nav') %>
+    </div>
+
+    <% if (locals.success) { %>
+        <div class="success"><%= success %></div>
+    <% } %>
+    <% if (locals.error) { %>
+        <div class="error"><%= error %></div>
+    <% } %>
+
+    <div class="part1">
+        <h1><%= (typeof user === 'object' && user.role === 'hod') ? 'HOD' : (typeof user === 'object' && user.role === 'finance') ? 'Finance' : (typeof user === 'object' && user.role === 'director') ? 'Director' : 'Staff' %> Dashboard</h1>
+        <p>Welcome, <strong><%= typeof user === 'object' ? user.username : user %></strong> | <a href="/logout">Logout</a></p>
+    </div>
+
+    <div class="tables">
+        <section id="date">
+            <form id="requisitionForm" action="/requisition/submit-to-hod" method="POST">
+                <table id="table1">
+                    <tr>
+                        <td>DATE</td>
+                        <td id="datae"> <input type="date" name="requestDate" style="border:none;" required></td>
+                    </tr>
+                    <tr>
+                        <td>STAFF NAME</td>
+                        <td id="datae">
+                            <input type="text" name="staffName" value="<%= typeof user === 'object' ? user.username : user %>" readonly 
+                            style="font-weight: bold; color: darkblue; border:none; width: 100%; background-color: #f4f4f4; cursor: not-allowed;">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>DEPARTMENT</td>
+                        <td>
+                            <% 
+                                const userDept = (typeof user === 'object' && user.department) ? user.department : '';
+                            %>
+                            <input type="text" name="department" value="<%= userDept %>" readonly
+                                style="font-weight: bold; color: darkblue; border:none; width: 100%; background-color: #f4f4f4; cursor: not-allowed;">
+                        </td>
+                    </tr>   
+                </table>
+
+                <table id="table2">
+                    <thead>
+                        <tr style="font-weight: bold;">
+                            <td>S/N</td>
+                            <td>Budget Line</td>
+                            <td>Cost centre</td>
+                            <td>Item Description</td>
+                            <td>Quantity</td>
+                            <td>Unit Price</td>
+                            <td>VAT</td>
+                            <td>Total</td>
+                            <td></td>
+                        </tr>
+                    </thead>
+            <tbody id="itembody">
+                        <tr>
+                            <td class="sn-cell">1</td>
+                            <td><input type="text" name="budgetLine[]" style="border:none;" required></td>
+                            <td><select name="costCentre[]" style="border:none;" required>
+                                <option value="">Select Cost Centre</option>
+                                <option value="CC001">OPSL</option>
+                                <option value="CC002">OIBL</option>
+                                <option value="CC003">IPM</option>
+                            </select></td>
+                            <td><textarea name="description[]" style="border:none;" required></textarea></td>
+                            <td><input type="number" name="qty[]" id="qty" class="qty-input" min="0" style="border:none;" required></td>
+                            <td><input type="number" id=unit name="unit[]" class="unit-input" min="0" step="0.01" style="border:none;" required></td>
+                            <td><input type="number" name="VAT[]" class="VAT-input" readonly style="border:none;"></td>
+                            <td><input type="number" name="total[]" class="total-input" readonly style="border:none;"></td>
+                            <td><button type="button" id="add-row" onclick="addRow()">+</button></td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="7" style="text-align: right; font-weight: bold;">Grand Total</td>
+                            <td><input type="number" id="grand-total" name="grandTotal" readonly style="border:none; font-weight: bold;"></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 12px 0;">
+                                <button id="submit" type="submit" style="padding: 10px 30px; background: #0071bc; color: white; border: none; border-radius: 5px; cursor: pointer;">Request</button>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </form>
+        </section>
+    </div>
+
+    <%
+        // Staff always see only their own requisitions (already filtered server-side)
+        const visibleRequisitions = (typeof requisitions !== 'undefined' && requisitions !== null) ? requisitions : [];
+
+        function statusLabel(status) {
+            switch(status) {
+                case 'PENDING_HOD':      return { text: '⏳ Awaiting HOD Approval',          color: '#856404', bg: '#fff3cd' };
+                case 'PENDING_FINANCE':  return { text: '✅ HOD Approved → Awaiting Finance', color: '#0c5460', bg: '#d1ecf1' };
+                case 'PENDING_DIRECTOR': return { text: '📋 Finance Cleared → Awaiting Director', color: '#383d41', bg: '#e2e3e5' };
+                case 'APPROVED':         return { text: '🎉 Fully Approved',                  color: '#155724', bg: '#d4edda' };
+                case 'REJECTED_BY_HOD':  return { text: '❌ Rejected by HOD',                 color: '#721c24', bg: '#f8d7da' };
+                case 'REJECTED_BY_FINANCE': return { text: '❌ Rejected by Finance',          color: '#721c24', bg: '#f8d7da' };
+                case 'REJECTED_BY_DIRECTOR': return { text: '❌ Rejected by Director',        color: '#721c24', bg: '#f8d7da' };
+                default: return { text: status, color: '#333', bg: '#eee' };
+            }
+        }
+    %>
+
+    <section class="progress-tracker" style="margin: 20px;">
+        <h3>My Requisition Progress</h3>
+        
+        <div style="margin: 15px 0;">
+            <input type="text" id="tableSearch" onkeyup="filterTrackingTable()" placeholder="Search by ID or Staff Name..." 
+                style="padding: 10px; width: 100%; max-width: 400px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.075);">
+        </div>
+
+        <% if (visibleRequisitions && visibleRequisitions.length > 0) { %>
+            <table id="tracking-table" style="width: 100%; border-collapse: collapse; background: white;">
+                <thead>
+                    <tr>
+                        <th style="border: 1px solid #ddd; padding: 12px;">ID</th>
+                        <th style="border: 1px solid #ddd; padding: 12px;">Staff Name</th>
+                        <th style="border: 1px solid #ddd; padding: 12px;">Department</th>
+                        <th style="border: 1px solid #ddd; padding: 12px;">Request Date</th>
+                        <th style="border: 1px solid #ddd; padding: 12px;">Status & Reason</th>
+                        <th style="border: 1px solid #ddd; padding: 12px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% visibleRequisitions.forEach(req => { %>
+                        <tr>
+                            <td style="border: 1px solid #ddd; padding: 12px;"><%= req.id %></td>
+                            <td style="border: 1px solid #ddd; padding: 12px;"><%= req.staffName %></td>
+                            <td style="border: 1px solid #ddd; padding: 12px;"><%= req.department %></td>
+                            <td style="border: 1px solid #ddd; padding: 12px;">
+                                <%= req.requestDate ? new Date(req.requestDate).toLocaleDateString() : 'N/A' %>
+                            </td>
+                            <td style="border: 1px solid #ddd; padding: 12px;">
+                                <%
+                                    const sl = statusLabel(req.status);
+                                    let historyArr = Array.isArray(req.history) ? req.history : [];
+                                    let rejectionEntry = historyArr.find(h =>
+                                        (h.action === 'Rejected') || (h.stage && h.stage.includes('Rejected'))
+                                    );
+                                %>
+                                <span style="display:inline-block; padding: 5px 10px; border-radius: 5px; font-size: 0.85rem; font-weight: 600; background: <%= sl.bg %>; color: <%= sl.color %>;">
+                                    <%= sl.text %>
+                                </span>
+                                <% if (rejectionEntry && rejectionEntry.comments) { %>
+                                    <div style="font-size: 0.78rem; margin-top: 6px; color: #721c24;">
+                                        <strong>Reason:</strong> <%= rejectionEntry.comments %>
+                                    </div>
+                                <% } %>
+                            </td>
+                            <td style="border: 1px solid #ddd; padding: 12px;">
+                                <% if (req.status && (req.status.includes('REJECTED') || req.status === 'APPROVED')) { %>
+                                    <a href="/requisition/view/<%= req.id %>" class="btn-review" style="background: #d9534f; color: white;">View Decision</a>
+                                <% } else { %>
+                                    <a href="/requisition/view/<%= req.id %>" class="btn-review" style="background: #0071bc; color: white;">Track Progress</a>
+                                <% } %>
+                            </td>
+                            
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        <% } else { %>
+            <p style="padding: 20px; background: white; border-radius: 8px;">
+                No requisitions found. Submit one and it will appear here.
+            </p>
+        <% } %>
+    </section>
+
+    <script src="/scripts/table-logic.js"></script>
+    <script>
+        // Handle Requisition Form Submission via AJAX to show Alerts for errors
+        document.getElementById('requisitionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = document.getElementById('submit');
+            const originalBtnText = submitBtn.innerText;
+            
+            // Disable button and show loading state
+            submitBtn.disabled = true;
+            submitBtn.innerText = 'Processing...';
+
+            const formData = new FormData(this);
+            const data = new URLSearchParams(formData);
+
+            try {
+                const response = await fetch(this.action, {
+                    method: 'POST',
+                    body: data,
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+                });
+
+                if (response.ok) {
+                    // On success, follow the redirect (usually back to /home with a success message)
+                    window.location.href = response.url || '/home?success=Requisition submitted successfully';
+                } else {
+                    // On error (like 400 Bad Request), show the server message in an alert
+                    const errorText = await response.text();
+                    alert(errorText);
+                    submitBtn.disabled = false;
+                    submitBtn.innerText = originalBtnText;
+                }
+            } catch (err) {
+                alert('An unexpected error occurred. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.innerText = originalBtnText;
+            }
+        });
+
+        function filterTrackingTable() {
+            const input = document.getElementById("tableSearch");
+            const filter = input.value.toUpperCase();
+            const table = document.getElementById("tracking-table");
+            if (!table) return;
+            
+            const tr = table.getElementsByTagName("tr");
+
+            // Loop through all table rows, starting from index 1 (skip header)
+            for (let i = 1; i < tr.length; i++) {
+                const tdId = tr[i].getElementsByTagName("td")[0];   // ID column
+                const tdName = tr[i].getElementsByTagName("td")[1]; // Staff Name column
+                
+                if (tdId && tdName) {
+                    const idText = tdId.textContent || tdId.innerText;
+                    const nameText = tdName.textContent || tdName.innerText;
+                    
+                    if (idText.toUpperCase().indexOf(filter) > -1 || nameText.toUpperCase().indexOf(filter) > -1) {
+                        tr[i].style.display = "";
+                    } else {
+                        tr[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>
+</body>
+</html>

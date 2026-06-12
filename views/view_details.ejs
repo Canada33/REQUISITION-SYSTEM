@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Requisition OCT #<%= requisition.id %> Details</title>
+    <link rel="stylesheet" href="/styles/index.css">
+</head>
+<body>
+    <div class="top">
+        <img src="/Images/octagon-logo.png" id="logo" alt="Octagon Logo">
+        <%- include('partials/nav') %>
+    </div>
+
+    <div class="part1">
+        <h1>Approval History & Remarks</h1>
+      
+
+        <p>Welcome, <strong><%= user %></strong> | <a href="/home">Back to Dashboard</a></p>
+    </div>
+
+
+   <table style="border: 1px solid black; width: 70%; margin: 40px auto; border-collapse: collapse;">
+    <tbody>
+        <tr>
+            <th colspan="2"><h2>Requisition OCT #<%= requisition.id %> Details</h2></th>
+        </tr>
+
+        <tr>
+            <th colspan="2" style="padding: 15px; background-color: #fcfcfc;">
+                <%
+                    const statusMap = {
+                        'PENDING_HOD':         { text: '⏳ Awaiting HOD Approval',               color: '#856404', bg: '#fff3cd' },
+                        'PENDING_FINANCE':      { text: '✅ HOD Approved — Awaiting Finance',      color: '#0c5460', bg: '#d1ecf1' },
+                        'PENDING_DIRECTOR':     { text: '✅ Finance Cleared — Awaiting Director',  color: '#4a235a', bg: '#e8d5f5' },
+                        'APPROVED':             { text: '🎉 Fully Approved',                       color: '#155724', bg: '#d4edda' },
+                        'REJECTED_BY_HOD':      { text: '❌ Rejected by HOD',                      color: '#721c24', bg: '#f8d7da' },
+                        'REJECTED_BY_FINANCE':  { text: '❌ Rejected by Finance',                  color: '#721c24', bg: '#f8d7da' },
+                        'REJECTED_BY_DIRECTOR': { text: '❌ Rejected by Director',                 color: '#721c24', bg: '#f8d7da' }
+                    };
+                    const sl = statusMap[requisition.status] || { text: requisition.status, color: '#333', bg: '#eee' };
+                %>
+                <span style="display:inline-block; padding: 8px 18px; border-radius: 6px; font-size: 16px; font-weight: 700; background: <%= sl.bg %>; color: <%= sl.color %>;">
+                    <%= sl.text %>
+                </span>
+
+                <!-- Progress Steps -->
+                <div style="display:flex; align-items:center; gap:0; margin-top: 18px; justify-content:center; flex-wrap:wrap;">
+                    <%
+                        const steps = [
+                            { key: 'submitted', label: 'Submitted',       statuses: ['PENDING_HOD','PENDING_FINANCE','PENDING_DIRECTOR','APPROVED','REJECTED_BY_HOD','REJECTED_BY_FINANCE','REJECTED_BY_DIRECTOR'] },
+                            { key: 'hod',       label: 'HOD Approved',    statuses: ['PENDING_FINANCE','PENDING_DIRECTOR','APPROVED','REJECTED_BY_FINANCE','REJECTED_BY_DIRECTOR'] },
+                            { key: 'finance',   label: 'Finance Cleared', statuses: ['PENDING_DIRECTOR','APPROVED','REJECTED_BY_DIRECTOR'] },
+                            { key: 'director',  label: 'Director Approved', statuses: ['APPROVED'] }
+                        ];
+                        const rejected = requisition.status && requisition.status.includes('REJECTED');
+                    %>
+                    <% steps.forEach((step, i) => {
+                        const done = step.statuses.includes(requisition.status);
+                        const isCurrent = (step.key === 'submitted' && requisition.status === 'PENDING_HOD') ||
+                                          (step.key === 'hod' && requisition.status === 'PENDING_FINANCE') ||
+                                          (step.key === 'finance' && requisition.status === 'APPROVED');
+                        const stepBg = done ? '#28a745' : '#ccc';
+                        const stepColor = done ? 'white' : '#666';
+                    %>
+                        <div style="display:flex; align-items:center;">
+                            <div style="text-align:center;">
+                                <div style="width:36px;height:36px;border-radius:50%;background:<%= stepBg %>;color:<%= stepColor %>;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:16px;margin:0 auto;">
+                                    <%= done ? '✓' : (i+1) %>
+                                </div>
+                                <div style="font-size:11px;margin-top:4px;color:<%= done ? '#28a745' : '#999' %>;font-weight:<%= done ? '600':'400' %>"><%= step.label %></div>
+                            </div>
+                            <% if (i < steps.length - 1) { %>
+                                <div style="width:60px;height:3px;background:<%= steps[i+1].statuses.includes(requisition.status) ? '#28a745' : '#ccc' %>;margin: 0 4px; margin-bottom:18px;"></div>
+                            <% } %>
+                        </div>
+                    <% }) %>
+                    <% if (rejected) { %>
+                        <div style="margin-top:8px; width:100%; font-size:13px; color:#721c24; font-weight:600;">⚠️ This requisition was rejected. See comments below.</div>
+                    <% } %>
+                </div>
+            </th>
+        </tr>
+
+        <% requisition.history.forEach(entry => { %>
+            <tr style="background-color: #f9f9f9; border-top: 2px solid #ddd;">
+                <td><strong>Stage:</strong></td>
+                <td><%= entry.stage %></td>
+            </tr>
+            <tr>
+                <td><strong>By:</strong></td>
+                <td><%= entry.user %></td>
+            </tr>
+            <tr>
+                <td><strong>Remarks/Reason:</strong></td>
+                <td><%= entry.comments || 'No comments provided' %></td>
+            </tr>
+            <tr>
+                <td colspan="2">
+                    <small><%= entry.timestamp ? new Date(entry.timestamp).toLocaleString() : entry.date || 'N/A' %></small>
+                </td>
+            </tr>
+        <% }) %>
+        <tr>
+            <td colspan="2" style="text-align: center; padding: 20px;">
+           <a href="/download-receipt/<%= requisition.id %>" target="_blank" class="btn-download" style="background: #135dad; color: white; padding: 5px 10px; text-decoration: none; border-radius: 5px;">
+                Download Receipt </a>
+            </td>
+        </tr>
+    </tbody>
+
+    </table>
+</body>
+</html>
+
+
+
